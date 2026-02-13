@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pixel Romantic Night Sky</title>
+<style>
+    body{
+        margin:0;
+        background:#0d1b2a;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        height:100vh;
+    }
+    canvas{
+        width:100vw;
+        height:100vh;
+        image-rendering:pixelated;
+        background:linear-gradient(#0d1b2a,#1b263b);
+    }
+</style>
+</head>
+<body>
+
+<canvas id="scene" width="360" height="640"></canvas>
+
+<script>
+const canvas=document.getElementById("scene");
+const ctx=canvas.getContext("2d");
+
+// 🎵 Romantic piano
+const audio=new Audio("https://cdn.pixabay.com/download/audio/2022/03/15/audio_115b9bce0b.mp3?filename=romantic-piano-110624.mp3");
+audio.loop=true;
+audio.volume=0.5;
+document.body.addEventListener("click",()=>{audio.play();},{once:true});
+
+let boyX=30;
+let girlX=250;
+let phase=0;
+let textAlpha=0;
+let heartY=480;
+
+// ⭐ Generate stars
+let stars=[];
+for(let i=0;i<40;i++){
+    stars.push({
+        x:Math.random()*360,
+        y:Math.random()*300,
+        size:Math.random()*2+1,
+        speed:Math.random()*0.2+0.1,
+        twinkle:Math.random()*0.05
+    });
+}
+
+function px(x,y,w,h,c){
+    ctx.fillStyle=c;
+    ctx.fillRect(Math.round(x),Math.round(y),w,h);
+}
+
+function drawMoon(){
+    px(260,60,40,40,"#f1faee");
+    px(270,70,10,10,"#e0e1dd");
+    px(290,80,8,8,"#e0e1dd");
+}
+
+function drawStars(){
+    stars.forEach(star=>{
+        star.y+=star.speed;
+        if(star.y>300) star.y=0;
+        let opacity=Math.abs(Math.sin(Date.now()*star.twinkle));
+        ctx.globalAlpha=opacity;
+        px(star.x,star.y,star.size,star.size,"white");
+        ctx.globalAlpha=1;
+    });
+}
+
+function drawCity(){
+    px(0,420,60,180,"#1b263b");
+    px(80,450,80,150,"#1b263b");
+    px(190,430,70,170,"#1b263b");
+    px(280,470,80,130,"#1b263b");
+
+    for(let i=0;i<20;i++){
+        px(10+(i%3)*15,440+Math.floor(i/3)*20,6,10,"#ffd60a");
+        px(90+(i%3)*20,470+Math.floor(i/3)*20,8,10,"#ffd60a");
+        px(200+(i%3)*15,450+Math.floor(i/3)*20,6,10,"#ffd60a");
+        px(300+(i%3)*20,490+Math.floor(i/3)*20,8,10,"#ffd60a");
+    }
+}
+
+function drawGround(){
+    px(0,600,360,40,"#2a9d8f");
+}
+
+function drawBoy(x,y){
+    px(x,y,20,20,"#FFD1A4");
+    px(x,y,20,8,"#111");
+    px(x+5,y+20,10,25,"#4cc9f0");
+    px(x+5,y+45,5,15,"#333");
+    px(x+10,y+45,5,15,"#333");
+}
+
+function drawGirl(x,y){
+    px(x,y,20,20,"#FFD1A4");
+    px(x-5,y,30,15,"#6a4c93");
+    px(x+5,y+20,10,25,"#ff006e");
+    px(x+5,y+45,5,15,"#333");
+    px(x+10,y+45,5,15,"#333");
+
+    if(phase===0){
+        px(x+4,y+8,4,2,"black");
+        px(x+12,y+8,4,2,"black");
+        px(x+7,y+14,6,2,"black");
+    }else{
+        px(x+6,y+14,8,2,"black");
+    }
+}
+
+function drawFlower(x,y){
+    px(x,y,4,15,"green");
+    px(x-4,y-4,12,8,"red");
+}
+
+function drawHeart(){
+    px(170,heartY,8,8,"#ff4d6d");
+    px(178,heartY,8,8,"#ff4d6d");
+    px(174,heartY+6,8,8,"#ff4d6d");
+}
+
+function drawText(){
+    ctx.globalAlpha=textAlpha;
+    ctx.fillStyle="white";
+    ctx.font="18px monospace";
+    ctx.textAlign="center";
+    ctx.fillText("Aku tau aku salah...",180,110);
+    ctx.fillText("Balikan yuk ❤️",180,140);
+    ctx.globalAlpha=1;
+}
+
+function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    drawStars();
+    drawMoon();
+    drawCity();
+    drawGround();
+
+    if(phase===0){
+        boyX+=1.5;
+        if(boyX>=210) phase=1;
+    }
+
+    if(phase===1){
+        textAlpha+=0.02;
+        heartY-=1;
+        if(textAlpha>=1){
+            textAlpha=1;
+            phase=2;
+        }
+    }
+
+    drawBoy(boyX,520);
+    drawGirl(girlX,520);
+
+    if(phase>=1){
+        drawFlower(boyX+18,540);
+        drawHeart();
+        drawText();
+    }
+
+    requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+
+</body>
+  </html>
+
